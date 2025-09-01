@@ -3,7 +3,15 @@ package org.example;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 import static picocli.CommandLine.*;
 
@@ -35,6 +43,48 @@ public class Main implements Runnable {
 
     @Override
     public void run() {
-        System.out.println(inputFiles);
+
+        List<String> lines = new ArrayList<>();
+        List<Integer> integers = new ArrayList<>();
+        List<Float>  floats = new ArrayList<>();
+        List<String> strings = new ArrayList<>();
+
+        for (String inputFile : inputFiles) {
+            lines = getDataFromFile(inputFile);
+            System.out.println(lines);
+
+            for (String line : lines) {
+                try {
+                    integers.add(Integer.valueOf(line));
+//                    lines.remove(line);
+                }
+                catch (NumberFormatException e) {
+                    System.out.println(e.getMessage() + " could not be converted to Integer \n");
+                }
+
+                try {
+                    floats.add(Float.valueOf(line));
+//                    lines.remove(line);
+                }
+                catch (NumberFormatException e) {
+                    strings.add(line);
+                    System.out.println(e.getMessage() + " could not be converted to Float \n");
+                }
+            }
+        }
+        System.out.println(strings);
+        System.out.println(integers);
+        System.out.println(floats);
+    }
+
+    public List<String> getDataFromFile(String path) {
+        List<String> lines = null;
+        try {
+            lines = Files.readAllLines(Paths.get(path));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return lines;
     }
 }
